@@ -74,20 +74,20 @@ Pick a slide on the server or upload one; the demo shows the thumbnail, the mask
 
 ## Results
 
-Evaluated on the public multi-source, multi-stain [Tissues with Issues](https://doi.org/10.5281/zenodo.21649203) benchmark (113 test case groups, 153 slides). A case group *fails* when the mask of one of its slides would need manual correction: more than 2 % of the tissue missed, a fragment of at least 0.1 mm² less than half detected, false tissue above 10 % of the tissue area, or precision below 0.9. Released detectors are evaluated after their post-processing is re-tuned on the development set.
+Evaluated on the public multi-source, multi-stain [Tissues with Issues](https://doi.org/10.5281/zenodo.21649203) benchmark (113 test case groups, 153 slides). A case group *fails* when the mask of one of its slides would need manual correction: more than 2 % of the tissue missed, a fragment of at least 0.1 mm² less than half detected, false tissue above 10 % of the tissue area, or precision below 0.9. Released detectors are evaluated after their probability threshold and post-processing are re-tuned on the development set.
 
 | Method | Test case groups failed | IHC case groups failed |
 |---|---:|---:|
 | **SCOUT** (paper, Virchow2) | **18.6 %** | **22.0 %** |
 | **SCOUT-open** (this package, H-optimus-0) | 19.5 % | – |
-| AtlasPatch | 38.1 % | 60.0 % |
-| HEST | 47.8 % | 56.0 % |
-| nnU-Net (Helgesen et al.) | 50.4 % | 76.0 % |
-| GrandQC | 53.1 % | 100.0 % |
+| HEST | 29.2 % | 28.0 % |
+| AtlasPatch | 37.2 % | 62.0 % |
+| nnU-Net (Helgesen et al.) | 46.9 % | 72.0 % |
+| GrandQC | 52.2 % | 100.0 % |
 
-On sources held out of training, SCOUT fails on 28.0 % of the case groups, against 38.3 % for a U-Net trained on the same masks and 38.3 % for the same cascade without the foundation model. Sending every candidate window to the foundation model brings no further gain over the riskiest half.
+A U-Net trained on the same masks fails on 19.5 %, so on sources represented in training most of the gain comes from adapting to the annotation convention. On sources held out of training, SCOUT fails on 28.0 % of the case groups, against 38.3 % for that U-Net, 38.3 % for the same cascade without the foundation model and 29.9 % for HEST with its threshold re-tuned, which does better on one source and worse on the others. On ten external slides, SCOUT fails on 1 and the re-tuned HEST on 9. Sending every candidate window to the foundation model brings no further gain over the riskiest half.
 
-<img src="https://raw.githubusercontent.com/CosmoIknosLab/scout-tissue-detection/main/assets/results.png" alt="(a) failure rate versus the share of windows sent to the foundation model, for the audit-risk, boundary and random gates; (b) failure rates with each source seen in training versus held out" width="100%">
+<img src="https://raw.githubusercontent.com/CosmoIknosLab/scout-tissue-detection/main/assets/results.png" alt="(a) failure rate versus the share of windows sent to the foundation model, for the audit-risk, boundary and random gates; (b) failure rates with each source seen in training versus held out, for SCOUT, the U-Net, the cascade without the foundation model and three re-tuned released detectors" width="100%">
 
 <details>
 <summary><b>Qualitative examples</b> (test slides chosen by a prespecified rule)</summary>
