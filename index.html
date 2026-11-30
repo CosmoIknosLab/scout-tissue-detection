@@ -6,7 +6,7 @@
 <title>SCOUT · Tissue Detection</title>
 <meta name="description" content="SCOUT: risk-guided foundation-model escalation for robust tissue detection in whole-slide images. pip install scout-tissue.">
 <meta property="og:title" content="SCOUT: Risk-Guided Foundation-Model Escalation for Robust Tissue Detection in Whole-Slide Images">
-<meta property="og:description" content="A small audit network decides where a frozen pathology foundation model is worth running. Halves the failures of the best released tissue detector.">
+<meta property="og:description" content="A small audit network decides where a frozen pathology foundation model is worth running. Fewer masks that need correction than released tissue detectors, even after re-tuning them.">
 <meta property="og:image" content="https://raw.githubusercontent.com/CosmoIknosLab/scout-tissue-detection/main/assets/overview.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -121,11 +121,11 @@ footer{padding:36px 0 48px;border-top:1px solid var(--line);color:var(--ink-3);f
   <div class="wrap">
     <h2>Why tissue detection is not solved</h2>
     <p class="lead">Tissue detection is the first step of almost every whole-slide image pipeline, and it is usually treated as solved: released detectors reach a high mean overlap with manual masks. But a high mean Dice can coexist with a missed needle-biopsy fragment or a whole pale immunohistochemistry section left out, and those errors pass silently into every downstream model.</p>
-    <p>We measure detectors by how often a mask is wrong enough to need correction, on a public benchmark with manual masks from many sources and stains. Five released detectors fail on 38–95&nbsp;% of the test case groups even after their post-processing is re-tuned on the benchmark, mostly by missing pale and immunohistochemistry tissue. SCOUT corrects these errors by running a pathology foundation model only where a cheap detector is likely to be wrong.</p>
+    <p>We measure detectors by how often a mask is wrong enough to need correction, on a public benchmark with manual masks from many sources and stains. Five released detectors fail on 29–95&nbsp;% of the test case groups even after their threshold and post-processing are re-tuned on the benchmark, mostly by missing pale and immunohistochemistry tissue. SCOUT corrects these errors by running a pathology foundation model only where a cheap detector is likely to be wrong.</p>
     <div class="stats" role="list">
-      <div class="stat" role="listitem"><div class="num">18.6<small>%</small></div><div class="lbl">test case groups needing correction, against 38.1&nbsp;% for the best released detector</div></div>
-      <div class="stat" role="listitem"><div class="num">22.0<small>%</small></div><div class="lbl">on immunohistochemistry, where released detectors fail on 56–100&nbsp;%</div></div>
-      <div class="stat" role="listitem"><div class="num">28.0<small>%</small></div><div class="lbl">on sources held out of training, against 38.3&nbsp;% for a U-Net trained on the same masks</div></div>
+      <div class="stat" role="listitem"><div class="num">18.6<small>%</small></div><div class="lbl">test case groups needing correction, against 29.2&nbsp;% for the best re-tuned released detector</div></div>
+      <div class="stat" role="listitem"><div class="num">22.0<small>%</small></div><div class="lbl">on immunohistochemistry, where re-tuned released detectors fail on 28–100&nbsp;%</div></div>
+      <div class="stat" role="listitem"><div class="num">28.0<small>%</small></div><div class="lbl">on sources held out of training, against 38.3&nbsp;% for a U-Net trained on the same masks and 29.9&nbsp;% for the best re-tuned released detector</div></div>
       <div class="stat" role="listitem"><div class="num">½</div><div class="lbl">of the candidate windows reach the foundation model, with no loss against sending all of them</div></div>
     </div>
   </div>
@@ -147,26 +147,26 @@ footer{padding:36px 0 48px;border-top:1px solid var(--line);color:var(--ink-3);f
 <section>
   <div class="wrap">
     <h2>Results</h2>
-    <p>Tissues with Issues test set: 113 case groups, 153 slides. A case group fails when the mask of one of its slides would need manual correction (more than 2&nbsp;% of the tissue missed, a fragment of at least 0.1&nbsp;mm² less than half detected, false tissue above 10&nbsp;% of the tissue area, or precision below 0.9). Released detectors are evaluated after their post-processing is re-tuned on the development set.</p>
+    <p>Tissues with Issues test set: 113 case groups, 153 slides. A case group fails when the mask of one of its slides would need manual correction (more than 2&nbsp;% of the tissue missed, a fragment of at least 0.1&nbsp;mm² less than half detected, false tissue above 10&nbsp;% of the tissue area, or precision below 0.9). Released detectors are evaluated after their probability threshold and post-processing are re-tuned on the development set. A U-Net trained on the same masks fails on 19.5&nbsp;%.</p>
     <div class="tablecard">
       <table>
         <thead><tr><th>Method</th><th class="n">Case groups failed</th><th class="n">IHC case groups failed</th></tr></thead>
         <tbody>
           <tr class="ours"><td>SCOUT (Virchow2, paper)</td><td class="n">18.6 %</td><td class="n">22.0 %</td></tr>
           <tr class="ours"><td>SCOUT-open (H-optimus-0, released)</td><td class="n">19.5 %</td><td class="n">–</td></tr>
-          <tr><td>AtlasPatch</td><td class="n">38.1 %</td><td class="n">60.0 %</td></tr>
-          <tr><td>HEST</td><td class="n">47.8 %</td><td class="n">56.0 %</td></tr>
-          <tr><td>nnU-Net (Helgesen et al.)</td><td class="n">50.4 %</td><td class="n">76.0 %</td></tr>
-          <tr><td>GrandQC</td><td class="n">53.1 %</td><td class="n">100.0 %</td></tr>
+          <tr><td>HEST</td><td class="n">29.2 %</td><td class="n">28.0 %</td></tr>
+          <tr><td>AtlasPatch</td><td class="n">37.2 %</td><td class="n">62.0 %</td></tr>
+          <tr><td>nnU-Net (Helgesen et al.)</td><td class="n">46.9 %</td><td class="n">72.0 %</td></tr>
+          <tr><td>GrandQC</td><td class="n">52.2 %</td><td class="n">100.0 %</td></tr>
         </tbody>
       </table>
     </div>
     <figure class="fig">
-      <img src="assets/results.png" alt="Left: failure rate against the share of candidate windows sent to the foundation model, for the audit-risk, boundary and random gates; SCOUT reaches 18.6 percent at half the windows. Right: failure rates with each source seen in training and held out; SCOUT rises from about 19 to 28 percent, the U-Net and the cascade without the foundation model to 38 percent." width="1502" height="813" loading="lazy">
-      <figcaption>(a) Where the foundation model is spent matters more than how much: windows chosen by the audit risk cut failures far more than random ones, and sending every window brings no further gain. (b) With each source held out of training, SCOUT degrades much less than a U-Net trained on the same masks or the same cascade without the foundation model.</figcaption>
+      <img src="assets/results.png" alt="Left: failure rate against the share of candidate windows sent to the foundation model, for the audit-risk, boundary and random gates; SCOUT reaches 18.6 percent at half the windows. Right: failure rates with each source seen in training and held out; SCOUT rises from about 19 to 28 percent, the U-Net and the cascade without the foundation model to 38 percent, re-tuned HEST from 29 to 30 percent." width="1502" height="813" loading="lazy">
+      <figcaption>(a) Where the foundation model is spent matters more than how much: windows chosen by the audit risk cut failures far more than random ones, and sending every window brings no further gain. (b) With each source held out of training, SCOUT degrades much less than a U-Net trained on the same masks or the same cascade without the foundation model; HEST with a re-tuned threshold fails about as often as SCOUT, but on different sources, and fails on 9 of 10 external slides.</figcaption>
     </figure>
     <figure class="fig">
-      <img src="assets/qualitative.jpg" alt="Masks of SCOUT and the released detectors on H&E, immunohistochemistry and special-stain test slides; hatching marks missed and false tissue" width="1464" height="1218" loading="lazy">
+      <img src="assets/qualitative.jpg" alt="Masks of SCOUT and the released detectors on H&E, immunohistochemistry and special-stain test slides; hatching marks missed and false tissue" width="1464" height="1149" loading="lazy">
       <figcaption>Test slides chosen by a prespecified rule for each stain family: the slide at the median SCOUT Dice and the slide with the largest gain over the best comparator. Hatching marks missed (/) and false (\) tissue.</figcaption>
     </figure>
   </div>
